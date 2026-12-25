@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ไข้ขึ้น!</title>
+<meta name="description" content="เกม 3D สุดน่ารัก เลือกเม็ดเลือดขาวคู่ใจ แล้วไปลุยโรคถึงอวัยวะที่มันโจมตี เล่นฟรีบนเว็บ ทั้งคอมและมือถือ">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ไข้ขึ้น! เกมเม็ดเลือดขาวสู้โรค">
+<meta property="og:description" content="4 ตัวละคร 4 ด่าน เล่นฟรีบนเว็บ ทั้งคอมและมือถือ">
+<meta property="og:url" content="https://arifeenz.github.io/fever-run/">
+<meta property="og:image" content="https://arifeenz.github.io/fever-run/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&display=swap">
+<style>
+/* Sticker-book look: cream cards, plum ink, coral and teal buttons over a pastel 3D world. */
+:root{color-scheme:light;--cream:#fff8ef;--ink:#4b1f3d;--coral:#ff6f7d;--coral2:#d9465b;--teal:#2ccdb8;--teal2:#12988a;--gold:#ffc93c;--soft:#ffe4dc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#ff9fa8;color:var(--ink);font:400 16px/1.5 Mitr,"Noto Sans Thai",sans-serif;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+.sticker{color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="เกมไข้ขึ้น"></canvas>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none}
+#top{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;padding:12px 14px}
+.chip{background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:6px 14px}
+#host{display:flex;align-items:center;gap:8px;padding:2px 14px 2px 4px}
+#host svg{width:54px;height:54px;display:block}
+#hp{width:92px;height:14px;border-radius:9px;background:#e9cfc8;overflow:hidden;border:2px solid var(--ink)}
+#hp i{display:block;height:100%;background:var(--teal);transform-origin:left}
+#host small{font-size:13px;display:block;line-height:1.4}
+#thermo{max-width:540px;width:100%;margin:0 auto}
+#deg{display:flex;justify-content:space-between;align-items:baseline;line-height:1.15;gap:8px}
+#deg b{font-size:25px;font-weight:600;font-variant-numeric:tabular-nums}
+#deg span{font-size:14px;text-align:right}
+#bar{position:relative;height:16px;border-radius:10px;overflow:hidden;margin-top:3px;border:2px solid var(--ink);background:linear-gradient(90deg,#ffc4cb 0 20%,#2ccdb8 20% 40%,#ffc93c 40% 60%,#ff8a3d 60% 80%,#ef2f45 80%)}
+#bar i{position:absolute;inset:0;background:#f6e3da;transform-origin:right}
+#goal{display:flex;align-items:center;gap:8px;margin:5px 0 3px;font-size:13px;line-height:1.3}
+#goal div{flex:1;height:8px;border-radius:6px;background:#e9cfc8;overflow:hidden}
+#goal i{display:block;height:100%;background:#a06be8;transform-origin:left;transform:scaleX(0)}
+#score{text-align:right;font-variant-numeric:tabular-nums;line-height:1.2;min-width:112px}
+#score b{display:block;font-size:25px;font-weight:600}
+#score span{font-size:13px}
+#side{position:fixed;right:14px;top:98px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+#side button{width:46px;height:46px;border-radius:16px;background:var(--cream);border:3px solid var(--ink);display:grid;place-items:center;padding:0}
+#side svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#say{position:absolute;left:50%;top:22%;transform:translateX(-50%) scale(.9);width:max-content;max-width:90vw;padding:6px 22px;border-radius:22px;background:var(--cream);border:3px solid var(--ink);text-align:center;font-size:21px;font-weight:500;opacity:0;transition:opacity .15s,transform .15s}
+#say.on{opacity:1;transform:translateX(-50%)}
+#me{position:absolute;left:14px;bottom:14px;display:flex;align-items:flex-end;gap:10px}
+#cam{width:122px;height:122px}
+#combo{font-weight:600;font-size:46px;line-height:1;opacity:0;transition:opacity .2s;padding-bottom:6px}
+#combo small{display:block;font-size:17px;margin-top:0;-webkit-text-stroke-width:6px}
+#combo.on{opacity:1}
+#cnum{display:inline-block;transform-origin:0 100%}
+#dim{position:absolute;inset:0;background:#2a0f3d;opacity:0;transition:opacity .12s}
+#flash{position:fixed;inset:0;opacity:0;pointer-events:none}
+#slam{position:absolute;left:50%;top:36%;font-weight:600;line-height:1.2;white-space:nowrap;opacity:0;-webkit-text-stroke-width:14px;transform:translate(-50%,-50%)}
+#slam.on{animation:slam .95s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes slam{0%{opacity:0;transform:translate(-50%,-50%) scale(2.6) rotate(-14deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-5deg)}72%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotate(-5deg)}100%{opacity:0;transform:translate(-50%,-90%) scale(.9) rotate(-5deg)}}
+#cutin{position:absolute;left:-6%;right:-6%;top:50%;height:min(38vh,300px);transform:translateY(-50%) rotate(-6deg);overflow:hidden;border-block:7px solid var(--ink);background:repeating-linear-gradient(100deg,#ffffff38 0 26px,#ffffff00 26px 74px),var(--hc)}
+#cutin.on{animation:cutb .78s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cutb{0%{clip-path:inset(50% 0)}14%{clip-path:inset(0 0)}80%{clip-path:inset(0 0);opacity:1}100%{clip-path:inset(50% 0);opacity:1}}
+#cutface{position:absolute;left:14%;top:-14%;height:128%;aspect-ratio:1}
+#cutface canvas{width:100%;height:100%;display:block}
+#cutin.on #cutface{animation:cutf .78s cubic-bezier(.1,.9,.3,1) both}
+@keyframes cutf{0%{transform:translateX(-90vw) rotate(-30deg)}26%{transform:none}80%{transform:translateX(2vw)}100%{transform:translateX(60vw)}}
+#cuttext{position:absolute;left:calc(14% + min(48vh,370px));top:50%;transform:translateY(-54%);line-height:1.15;white-space:nowrap}
+#cutname{display:block;font-weight:600;font-size:clamp(34px,6.6vw,82px);-webkit-text-stroke-width:14px}
+#cutwho{font-weight:600;font-size:clamp(18px,2.4vw,30px);-webkit-text-stroke-width:8px}
+#cutin.on #cuttext{animation:cutn .78s cubic-bezier(.1,.9,.3,1) both}
+@keyframes cutn{0%{translate:80vw 0}30%{translate:0 0}80%{translate:-1.5vw 0}100%{translate:-90vw 0}}
+#warnb{position:absolute;inset:auto 0;top:50%;transform:translateY(-50%);background:#3b0f24;color:#fff;text-align:center;padding:16px 10px;font-weight:600;font-size:clamp(30px,6vw,64px);line-height:1.25;border-block:16px solid;border-image:repeating-linear-gradient(120deg,#ffc93c 0 22px,#3b0f24 22px 44px) 16}
+#warnb small{display:block;font-size:clamp(16px,2.4vw,24px);font-weight:500;color:#ffc93c}
+#warnb.on{animation:warnb 1.7s both}
+@keyframes warnb{0%{transform:translateY(-50%) scaleY(0)}10%,86%{transform:translateY(-50%) scaleY(1)}100%{transform:translateY(-50%) scaleY(0)}}
+#conf{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+#conf i{position:absolute;top:-24px;height:16px;border-radius:3px;animation:conf var(--t) var(--d) cubic-bezier(.3,.2,.7,1) both}
+@keyframes conf{to{transform:translate(var(--x),108vh) rotate(var(--r))}}
+#skwrap{position:absolute;right:14px;bottom:14px;pointer-events:auto}
+#sk{display:flex;align-items:center;gap:12px;border-radius:24px;border:3px solid var(--ink);padding:8px 16px 8px 12px;background:var(--cream);min-height:68px;touch-action:none;text-align:left}
+#sk.ready{background:var(--gold);box-shadow:0 5px 0 #c98f0a}
+#sk svg{width:42px;height:42px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#sk span{font-weight:500;line-height:1.25}
+#sk small{display:block;font-size:13px;font-weight:400}
+#pips{display:block;width:130px;height:12px;margin-top:5px;border-radius:8px;background:#e9cfc8;border:2px solid var(--ink);overflow:hidden}
+#pips i{display:block;height:100%;background:#a06be8;transform-origin:left;transform:scaleX(0);transition:transform .15s}
+#sk.ready #pips i{background:var(--coral)}
+.pop{position:absolute;left:0;top:0;font-weight:600;font-size:23px;white-space:nowrap;opacity:0;will-change:transform,opacity;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+.mark{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;background:#a04be0;border:4px solid #fff;color:#fff;font-weight:600;font-size:26px;line-height:38px;text-align:center}
+#burn{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,#ff5a0000 45%,#ff5a00cc)}
+#hurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,#a03bd000 40%,#a03bd0bb)}
+@media(max-aspect-ratio:1/1){#cutin{height:min(23vh,200px)}#cutface{left:4%;top:4%;height:92%}#cuttext{left:calc(5% + min(21vh,182px));transform:translateY(-50%)}#cutname{font-size:clamp(26px,8.6vw,64px);-webkit-text-stroke-width:10px}}
+@media(max-width:700px){
+ #top{grid-template-columns:1fr auto;gap:8px;padding:8px}
+ #thermo{grid-column:1/-1;grid-row:2}
+ #host svg{width:44px;height:44px}#hp{width:78px}
+ #side{top:166px;right:8px}
+ #score b,#deg b{font-size:22px}
+ #say{font-size:18px;top:28%}
+ #me{left:8px;bottom:10px;gap:4px}#cam{width:92px;height:92px}#combo{font-size:36px}
+ #skwrap{right:8px;bottom:10px}#sk{padding:6px 12px 6px 8px;gap:8px}#pips{width:96px}
+}
+</style>
+<div id="flash"></div><div id="conf"></div>
+<div id="hud" hidden>
+  <div id="dim"></div><div id="burn"></div><div id="hurt"></div>
+  <div id="top">
+    <div id="host" class="chip">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M9 32C6 12 21 4 34 5c15 1 24 12 21 28z" fill="#5a3348"/>
+        <circle cx="32" cy="36" r="21" fill="#ffd9b8"/>
+        <circle id="flush" cx="32" cy="36" r="21" fill="#ff4a3a" opacity="0"/>
+        <path d="M11 31c4-14 14-17 21-16 9 0 18 4 21 16-7-2-10-5-13-9-7 6-18 9-29 9z" fill="#5a3348"/>
+        <ellipse cx="18" cy="43" rx="4" ry="2.6" fill="#ff9aa5"/><ellipse cx="46" cy="43" rx="4" ry="2.6" fill="#ff9aa5"/>
+        <g id="eyes" stroke="#4b1f3d" stroke-width="4" stroke-linecap="round" fill="none"><path d="M23 36v3M41 36v3"/></g>
+        <path id="mouth" d="M27 45q5 5 10 0" stroke="#4b1f3d" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        <path id="sweat" d="M52 20c4 6 5 8 5 10a5 5 0 0 1-10 0c0-2 1-4 5-10z" fill="#7fd6ff" opacity="0"/>
+      </svg>
+      <div><small>เจ้าของร่าง</small><div id="hp"><i></i></div></div>
+    </div>
+    <div id="thermo" class="chip"><div id="deg"><b id="tnum">37.0°</b><span id="zone">ปกติ</span></div><div id="bar"><i></i></div><div id="goal"><span id="gname"></span><div><i></i></div></div></div>
+    <div id="score" class="chip"><b id="pts">0</b><span id="mult">คูณ 1</span></div>
+  </div>
+  <div id="side">
+    <button id="bpause" aria-label="หยุดและปรับค่า"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button id="bsound" aria-label="เปิดหรือปิดเสียง"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+  </div>
+  <div id="warnb" hidden><small>ระวัง! บอสมาแล้ว</small>ราชาซัลโม</div>
+  <div id="slam" class="sticker"></div>
+  <div id="cutin" hidden><div id="cutface"></div><div id="cuttext"><span id="cutwho" class="sticker"></span><span id="cutname" class="sticker"></span></div></div>
+  <div id="say" role="status"></div>
+  <div id="me"><div id="cam"></div><div id="combo" class="sticker"><span id="cnum">0</span><small class="sticker">คอมโบ</small></div></div>
+  <div id="skwrap"><button id="sk"><svg viewBox="0 0 32 32" id="skico"></svg><span><span id="skname"></span><small id="skkey">Shift หรือคลิกขวา</small><span id="pips"><i id="chg"></i></span></span></button></div>
+</div>
+
+<style>
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;overflow:auto}
+.go{background:var(--coral);color:#fff;font-weight:600;font-size:21px;padding:11px 32px;border-radius:20px;border:3px solid var(--ink);box-shadow:0 6px 0 var(--coral2)}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--coral2)}
+.go:disabled{opacity:.6;cursor:default}
+.alt{background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:7px 18px;font-weight:500}
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+#title{justify-content:flex-end;align-items:flex-start;padding:0 clamp(18px,5vw,72px) clamp(24px,7vh,72px)}
+#title h1{font-size:clamp(64px,12vw,128px);font-weight:600;line-height:1.2;margin:0;-webkit-text-stroke-width:18px}
+#title p{margin:0 0 18px;max-width:27em;font-size:18px;background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:8px 18px}
+#title .go{font-size:26px;padding:12px 44px}
+</style>
+<section id="title" class="scr">
+  <h1 class="sticker">ไข้ขึ้น!</h1>
+  <p>เลือกเม็ดเลือดขาวคู่ใจ แล้วไปลุยโรคถึงอวัยวะที่มันโจมตี</p>
+  <button class="go" id="start" disabled>กำลังโหลด</button>
+</section>
+
+<style>
+#pick{align-items:flex-end;justify-content:center;padding:18px clamp(14px,4vw,56px)}
+.card{background:var(--cream);border:4px solid var(--ink);border-radius:30px;padding:20px 24px 22px;width:min(100%,470px)}
+.card h2{margin:0;font-size:34px;font-weight:600;line-height:1.25}
+.card h2 small{font-size:17px;font-weight:400;margin-left:8px}
+#faces{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+#faces button{padding:0;border-radius:22px;border:3px solid #d9b9b0;background:var(--soft);aspect-ratio:1;overflow:hidden}
+#faces button[aria-pressed=true]{border:4px solid var(--ink);background:var(--gold)}
+#faces canvas{width:100%;height:100%;display:block}
+.st{display:grid;grid-template-columns:5.6em 1fr;gap:3px 12px;margin:10px 0 12px;font-size:15px;align-items:center}
+.st div{display:flex;gap:5px}
+.st i{flex:1;height:12px;border-radius:7px;background:#efd8d0}
+.st i.on{background:var(--teal)}
+.sk{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:20px;padding:10px 14px}
+.sk svg{width:46px;height:46px;flex:none;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sk b{font-weight:600;display:block;font-size:17px;line-height:1.35}
+.sk span{font-size:15px;line-height:1.45;display:block}
+#perk{margin:10px 0 0;font-size:15px}
+.card .fact{margin:8px 0 0;font-size:14.5px;line-height:1.5}
+.fact b{font-weight:600;color:#b8324c;margin-right:6px}
+#more{min-height:30px;padding:0 10px;border-radius:12px;background:var(--soft);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#care{background:var(--soft);border-radius:18px;padding:9px 14px;font-size:14.5px;line-height:1.5}
+#care b{font-weight:600;color:#b8324c;margin-right:6px}
+@media(max-width:800px),(max-aspect-ratio:1/1){#pick{align-items:center;justify-content:flex-end;padding:10px}.card{padding:14px 16px 16px;border-radius:26px}.card h2{font-size:27px}#faces{gap:8px;margin-bottom:8px}#faces button{border-radius:18px}#pick .btns{margin-top:12px}.st{margin:6px 0 8px}}
+</style>
+<section id="pick" class="scr" hidden><div class="card">
+  <div id="faces" role="group" aria-label="เลือกตัวละคร"></div>
+  <h2><span id="hname"></span><small id="hkind"></small></h2>
+  <div class="st" id="hstats"></div>
+  <div class="sk"><svg viewBox="0 0 32 32" id="hico"></svg><div><b id="hskill"></b><span id="htext"></span></div></div>
+  <p id="perk"></p>
+  <p class="fact"><b>เรื่องจริง</b><span id="hfact"></span></p>
+  <div class="btns"><button class="go" id="tomap">เลือกตัวนี้</button><button class="alt" id="totitle">กลับ</button></div>
+</div></section>
+
+<style>
+#map{background:#ffd3cbf2;padding:16px}
+#mapin{margin:auto;display:grid;grid-template-columns:minmax(0,360px) minmax(0,470px);gap:clamp(12px,4vw,56px);align-items:center;width:min(100%,900px)}
+#bodymap{position:relative;width:100%;max-width:360px;margin:0 auto}
+#bodymap svg.kid{width:100%;display:block}
+.spot{position:absolute;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;background:var(--cream);border:4px solid var(--ink);padding:0;display:grid;place-items:center;transition:transform .15s}
+.spot svg{width:50px;height:50px}
+.spot[aria-pressed=true]{background:var(--gold);transform:scale(1.18);box-shadow:0 5px 0 #c98f0a}
+.spot em{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);display:flex;font-style:normal}
+.stars svg,.spot em svg{width:19px;height:19px;fill:#e9cfc8;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.stars svg.on,.spot em svg.on{fill:var(--gold)}
+#map .card p{margin:4px 0 10px}
+#how{background:var(--soft);border-radius:20px;padding:10px 16px;font-size:15px}
+#how b{font-weight:600;font-size:17px;display:block}
+@media(max-width:800px),(max-aspect-ratio:1/1){#map{padding:8px}#mapin{grid-template-columns:1fr;gap:18px}#bodymap{max-width:min(250px,40vh)}.spot{width:62px;height:62px;margin:-31px 0 0 -31px}.spot svg{width:40px;height:40px}.spot em svg{width:15px;height:15px}}
+</style>
+<section id="map" class="scr" hidden><div id="mapin">
+  <div id="bodymap"><svg class="kid" viewBox="0 0 300 400" aria-hidden="true">
+    <g stroke="#4b1f3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M96 208C60 226 36 262 30 300c-3 18 22 24 28 7 8-24 22-40 42-52z" fill="#8fd6ff"/><circle cx="42" cy="314" r="17" fill="#ffd9b8"/>
+      <path d="M204 208c36 18 60 54 66 92 3 18-22 24-28 7-8-24-22-40-42-52z" fill="#8fd6ff"/><circle cx="258" cy="314" r="17" fill="#ffd9b8"/>
+      <path d="M112 330h32v44c0 14-40 14-42 0zM156 330h32l10 44c-2 14-42 14-42 0z" fill="#6fbdf0"/>
+      <path d="M104 200c30-10 62-10 92 0 14 40 18 96 10 142-36 12-76 12-112 0-8-46-4-102 10-142z" fill="#8fd6ff"/>
+      <path d="M48 118C44 48 92 12 150 12s106 36 102 106c-2 60-44 92-102 92S50 178 48 118z" fill="#ffd9b8"/>
+      <path d="M46 122C34 40 92 6 152 8c62 0 114 36 102 116-20-8-34-22-42-42-40 30-100 40-166 40z" fill="#5a3348"/>
+    </g>
+    <ellipse cx="86" cy="160" rx="14" ry="9" fill="#ff9aa5"/><ellipse cx="214" cy="160" rx="14" ry="9" fill="#ff9aa5"/>
+    <g fill="#4b1f3d"><ellipse cx="110" cy="142" rx="9" ry="13"/><ellipse cx="190" cy="142" rx="9" ry="13"/></g><g fill="#fff"><circle cx="107" cy="137" r="4"/><circle cx="187" cy="137" r="4"/></g>
+    <path d="M138 166q12 11 24 0" fill="none" stroke="#4b1f3d" stroke-width="5" stroke-linecap="round"/>
+  </svg><div id="spots"></div></div>
+  <div class="card">
+    <h2 id="sname"></h2><p id="swhere"></p>
+    <div id="how"></div>
+    <p class="fact"><b>เรื่องจริง</b><span id="real"></span> <button id="more">อีกข้อ</button></p>
+    <div class="stars" id="sstars"></div>
+    <div class="btns"><button class="go" id="play">ลุยเลย</button><button class="alt" id="topick">เปลี่ยนตัวละคร</button><button class="alt" id="toinfo">ในเกมกับของจริง</button></div>
+  </div>
+</div></section>
+
+<style>
+.box{margin:auto;width:min(94vw,500px)}
+#over .box{margin:auto clamp(12px,6vw,90px) auto auto;width:min(94vw,440px)}
+@media(max-width:800px),(max-aspect-ratio:1/1){#over .box{margin:auto auto 12px}}
+.box .stars{display:flex;gap:6px;margin:4px 0 8px}.box .stars svg{width:58px;height:58px}
+.box p{margin:2px 0 12px}
+.box p#care{margin:12px 0 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+.stats b{display:block;font-size:25px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;margin-bottom:6px;font-size:15px}
+.row input{grid-column:1/-1;width:100%;height:28px;accent-color:var(--coral);margin:0}
+</style>
+<section id="pause" class="scr" hidden><div class="card box">
+  <h2>หยุดพัก</h2><p>ปรับจนรู้สึกมันมือ แล้วคัดลอกค่าส่งให้ผมได้เลย</p>
+  <div id="tune"></div>
+  <div class="btns"><button class="go" id="resume">เล่นต่อ</button><button class="alt" id="quit">ออกไปเลือกด่าน</button><button class="alt" id="copy">คัดลอกค่า</button><button class="alt" id="reset">ค่าเดิม</button></div>
+</div></section>
+<section id="over" class="scr" hidden><div class="card box">
+  <h2 id="why"></h2><div class="stars" id="ostars"></div><p id="tip"></p>
+  <div class="stats" id="stats"></div><p id="care"></p>
+  <div class="btns"><button class="go" id="again"></button><button class="alt" id="retry">เล่นซ้ำ</button><button class="alt" id="omap">เลือกด่าน</button></div>
+</div></section>
+
+<style>
+#info{background:#ffd3cbf7;padding:16px;z-index:4}
+#info .card{margin:auto;width:min(100%,760px)}
+#info h3{margin:18px 0 4px;font-size:20px;font-weight:600}
+#info p,#info li{font-size:16px}
+#info p{margin:4px 0}
+#info ul{margin:4px 0;padding-left:1.2em}
+#warnfever{background:#ffe9b0;border:3px solid var(--ink);border-radius:20px;padding:12px 18px;margin-top:12px}
+#warnfever b{font-weight:600;font-size:19px;display:block}
+#info a{color:#a02b45}
+</style>
+<section id="info" class="scr" hidden><div class="card">
+  <h2>ในเกมกับของจริง</h2>
+  <p>เกมนี้ย่อและทำให้เกินจริงเพื่อความสนุก ของจริงเป็นแบบนี้</p>
+  <div id="warnfever"><b>ไข้สูงไม่ได้แปลว่าดี</b>เด็กอายุต่ำกว่า 3 เดือนที่มีไข้ตั้งแต่ 38° ต้องไปหาหมอทันที ส่วนคนทุกวัยที่ซึม ชัก หายใจลำบาก หรือมีผื่นที่กดแล้วไม่จาง ให้ไปโรงพยาบาลเลย ไม่ต้องรอดูตัวเลขไข้</div>
+  <h3>เรื่องไข้</h3><p>ไข้ไม่ได้ขึ้นเพราะเม็ดเลือดขาวกินเชื้อ แต่ขึ้นเพราะเซลล์ภูมิคุ้มกันส่งสารไปบอกสมองให้ปรับอุณหภูมิ และยังไม่มีหลักฐานว่าไข้กี่องศาดีที่สุดสำหรับคน ช่วง 38-39° ในเกมเป็นแค่กติกา</p>
+  <h3>แผลมีดบาด</h3><p>เชื้อจากแผลเล็กส่วนใหญ่อยู่แค่เนื้อรอบแผล เส้นเลือดเป็นทางที่เม็ดเลือดขาวใช้เดินทาง และทีมแรกที่ถึงจริง ๆ คือเกล็ดเลือด</p>
+  <h3>ไข้หวัดใหญ่</h3><p>ส่วนใหญ่ติดที่จมูก คอ และหลอดลม การลงปอดเป็นภาวะแทรกซ้อน ไม่ได้เกิดกับทุกคน</p>
+  <h3>อาหารเป็นพิษ</h3><p>เกิดได้จากหลายเชื้อ และส่วนใหญ่หายเอง จุลินทรีย์ดีในเกมหมายถึงพวกที่อยู่ในลำไส้เราอยู่แล้ว ไม่ได้แปลว่ากินโปรไบโอติกแล้วจะหายท้องเสีย</p>
+  <h3>ไข้สมองอักเสบเจอี</h3><p>เป็นโรคร้ายแรง ยังไม่มียาฆ่าไวรัสนี้โดยตรง บางคนหายแล้วยังมีความพิการ การอักเสบที่มากเกินไปก็ทำร้ายสมองได้ การฉีดวัคซีนและกันยุงจึงสำคัญที่สุด</p>
+  <h3>ตัวละคร</h3><p>น้องบีไม่ได้เล็งยิงเชื้อ แอนติบอดีลอยไปเกาะเชื้อที่ตรงกันเอง ส่วนเอ็นจัดการเซลล์ที่ติดไวรัส ไม่ได้กินแบคทีเรียอย่างในบางด่าน</p>
+  <h3>หมายเหตุ</h3><p>เกมนี้ทำเพื่อความสนุกและความรู้เบื้องต้น ไม่ใช่คำแนะนำทางการแพทย์ ถ้าไม่สบายหรือสงสัยเรื่องยา ให้ปรึกษาแพทย์หรือเภสัชกร เหตุฉุกเฉินโทร 1669 สอบถามเรื่องโรคติดต่อโทร 1422</p>
+  <h3>แหล่งข้อมูล</h3><ul>
+   <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK535406/">StatPearls: Physiology, Wound Healing</a></li>
+   <li><a href="https://www.cdc.gov/flu/about/index.html">CDC: About Influenza</a> และ <a href="https://publications.ersnet.org/content/erj/45/5/1463">Eur Respir J 2015</a></li>
+   <li><a href="https://www.who.int/news-room/fact-sheets/detail/salmonella-(non-typhoidal)">WHO: Salmonella</a> และ <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11552263/">Gut Microbes 2024</a></li>
+   <li><a href="https://www.who.int/news-room/fact-sheets/detail/japanese-encephalitis">WHO: Japanese encephalitis</a> และ <a href="https://ddc.moph.go.th/uploads/publish/1383220230208094205.pdf">กรมควบคุมโรค: วัคซีนเจอี</a></li>
+   <li><a href="https://pubmed.ncbi.nlm.nih.gov/32966005/">StatPearls: Physiology, Fever</a>, <a href="https://www.nature.com/articles/nri3843">Nat Rev Immunol 2015</a> และ <a href="https://www.nice.org.uk/guidance/ng143">NICE NG143</a></li>
+   <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12077121/">mBio 2025: NETs</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9493130/">Front Immunol 2022: B cells</a> และ <a href="https://www.frontiersin.org/journals/immunology/articles/10.3389/fimmu.2023.1267774/full">Front Immunol 2023: NK cells</a></li></ul>
+  <div class="btns"><button class="go" id="infox">ปิด</button></div>
+</div></section>
+
+<script type="module">

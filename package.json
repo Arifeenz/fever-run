@@ -1,0 +1,11 @@
+{
+  "name": "fever-run",
+  "version": "0.3.0",
+  "private": true,
+  "description": "A cute 3D browser game about immune cells fighting diseases",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npx --yes serve ."
+  }
+}
