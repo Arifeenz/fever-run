@@ -43,11 +43,13 @@
 ต้องมี Node.js
 
 ```sh
-npm run build   # รวมไฟล์ใน src/ เป็น index.html
+npm run build   # รวมไฟล์ใน src/ เป็น index.html และ public/
 npm start       # เปิดเล่นในเครื่อง
 ```
 
 แก้ไฟล์ใน `src/` แล้วสั่ง build ทุกครั้ง อย่าแก้ `index.html` ตรง ๆ เพราะจะโดนเขียนทับ
+
+บน Vercel ไม่ต้องตั้งค่าอะไร import repo แล้วกด Deploy ได้เลย ค่าทั้งหมดอยู่ใน `vercel.json`
 
 | ไฟล์ | หน้าที่ |
 |---|---|
